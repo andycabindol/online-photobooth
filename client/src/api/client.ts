@@ -83,6 +83,10 @@ export async function fetchSessions() {
   return adminFetch('/sessions');
 }
 
+export async function clearAllStorage() {
+  return adminFetch('/clear-storage', { method: 'POST' });
+}
+
 export async function completeSession(formData: FormData) {
   const res = await fetch('/api/sessions/complete', {
     method: 'POST',

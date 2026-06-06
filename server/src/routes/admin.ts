@@ -9,6 +9,7 @@ import {
   getAllSessions,
   getSettings,
   isGoldenTicketAwarded,
+  deleteAllSessions,
   resetGoldenTicketAward,
   scheduleGoldenTicketArm,
   clearGoldenTicketSchedule,
@@ -183,4 +184,20 @@ adminRouter.get('/download-all', (_req, res) => {
   }
 
   void archive.finalize();
+});
+
+adminRouter.post('/clear-storage', (_req, res) => {
+  try {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    for (const name of fs.readdirSync(UPLOADS_DIR)) {
+      const filePath = path.join(UPLOADS_DIR, name);
+      if (fs.statSync(filePath).isFile()) fs.unlinkSync(filePath);
+    }
+    const deletedSessions = deleteAllSessions();
+    resetGoldenTicketAward();
+    res.json({ ok: true, deletedSessions });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to clear storage' });
+  }
 });

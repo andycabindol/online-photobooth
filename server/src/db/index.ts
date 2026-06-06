@@ -160,6 +160,11 @@ export function getAllSessions(): SessionRow[] {
   return getDb().prepare('SELECT * FROM sessions ORDER BY created_at DESC').all() as SessionRow[];
 }
 
+export function deleteAllSessions(): number {
+  const result = getDb().prepare('DELETE FROM sessions').run();
+  return result.changes;
+}
+
 export function getSessionById(id: string): SessionRow | undefined {
   return getDb().prepare('SELECT * FROM sessions WHERE id = ?').get(id) as SessionRow | undefined;
 }

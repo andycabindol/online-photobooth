@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   clearAdminToken,
+  clearAllStorage,
   fetchAdminSettings,
   fetchSessions,
   getAdminToken,
@@ -25,6 +26,7 @@ export function AdminDashboard() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
     if (!getAdminToken()) {
@@ -86,6 +88,34 @@ export function AdminDashboard() {
             awarded: {settings.goldenTicketAwarded ? 'yes' : 'no'}
           </p>
         )}
+
+        <div className="mb-6 rounded-xl border border-red-200 bg-white p-4">
+          <h2 className="mb-2 font-medium text-neutral-900">Storage</h2>
+          <p className="mb-3 text-sm text-neutral-600">
+            Deletes all photo strips, session records, and resets golden ticket settings. This cannot be undone.
+          </p>
+          <button
+            type="button"
+            disabled={clearing}
+            className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-800 disabled:opacity-40"
+            onClick={() => {
+              if (
+                !window.confirm(
+                  'Clear all storage? Every photo and session will be permanently deleted.'
+                )
+              ) {
+                return;
+              }
+              setClearing(true);
+              void clearAllStorage()
+                .then(() => load())
+                .catch(() => window.alert('Could not clear storage.'))
+                .finally(() => setClearing(false));
+            }}
+          >
+            {clearing ? 'Clearing…' : 'Clear all storage'}
+          </button>
+        </div>
 
         <table className="w-full border border-neutral-200 text-base">
           <thead>
