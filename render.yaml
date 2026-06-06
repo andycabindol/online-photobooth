@@ -1,0 +1,27 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Connect repo at https://dashboard.render.com/select-repo?type=blueprint
+services:
+  - type: web
+    name: photobooth
+    runtime: docker
+    plan: starter
+    region: oregon
+    healthCheckPath: /api/config/public-url
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_DIR
+        value: /data
+      - key: UPLOADS_DIR
+        value: /data/uploads
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      # Optional override — Render also sets RENDER_EXTERNAL_URL automatically
+      # - key: PUBLIC_BASE_URL
+      #   value: https://photobooth.onrender.com
+    disk:
+      name: photobooth-data
+      mountPath: /data
+      sizeGB: 1
